@@ -1,0 +1,20 @@
+name: PR load test
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  loadtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: your-org/loadtester@v1
+        with:
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ vars.LOADTESTER_PROJECT }}
+          target-url: https://staging.example.com/
+          vus:        50
+          duration:   60
+          ramp-up:    10
+          fail-on-p95-ms:     500
+          fail-on-error-rate: 1

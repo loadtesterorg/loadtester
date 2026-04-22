@@ -1,0 +1,46 @@
+name: Checkout flow load test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  loadtest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: your-org/loadtester@v1
+        with:
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ vars.LOADTESTER_PROJECT }}
+          target-url: https://staging.example.com/
+          vus:        100
+          duration:   120
+          steps: |
+            [
+              {
+                "name": "login",
+                "url":  "https://staging.example.com/api/login",
+                "method": "POST",
+                "headers": { "Content-Type": "application/json" },
+                "body": "{\"username\":\"demo\",\"password\":\"demo\"}"
+              },
+              {
+                "name": "search",
+                "url":  "https://staging.example.com/api/search?q=shoes",
+                "delay": 500
+              },
+              {
+                "name": "add-to-cart",
+                "url":  "https://staging.example.com/api/cart",
+                "method": "POST",
+                "headers": { "Content-Type": "application/json" },
+                "body": "{\"sku\":\"abc-123\"}"
+              }
+            ]
+          assertions: |
+            [
+              { "type": "status",          "value": "200" },
+              { "type": "response_time_ms","value": "1500" },
+              { "type": "body_contains",   "value": "\"ok\":true", "step_idx": 0 }
+            ]
+          fail-on-p95-ms:     1500
+          fail-on-error-rate: 2

@@ -1,0 +1,16 @@
+{
+  "name": "loadtester-action",
+  "version": "1.0.0",
+  "description": "GitHub Action for running LoadTester load tests from CI.",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "lint": "node --check src/index.js && node --check src/client.js",
+    "test:smoke": "node src/index.js || true"
+  },
+  "license": "MIT"
+}

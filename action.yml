@@ -1,0 +1,201 @@
+name: 'LoadTester'
+description: 'Run load tests, manage projects, schedule jobs and pull reports from your self-hosted LoadTester instance directly from GitHub Actions.'
+author: 'loadtester'
+branding:
+  icon: 'activity'
+  color: 'red'
+
+inputs:
+  # ---- Global ----
+  action:
+    description: |
+      What to do. One of:
+        run, start, wait, abort, retry, report, export, regression,
+        list-tests, create-project, list-projects,
+        verify-domain, verify-status,
+        annotate, list-annotations,
+        schedule-create, schedule-run, schedule-list, schedule-delete,
+        share-create, share-delete,
+        whoami
+    required: true
+    default: 'run'
+  api-token:
+    description: 'LoadTester API token (format: wst_...). Create one under Settings → API Tokens.'
+    required: true
+  api-url:
+    description: 'Base URL of your LoadTester instance, without /api suffix.'
+    required: false
+    default: 'https://api.loadtester.io'
+
+  # ---- Test configuration (action: run / start) ----
+  project-id:
+    description: 'UUID of the project the test belongs to.'
+    required: false
+  name:
+    description: 'Test name (defaults to "${GITHUB_WORKFLOW} #${GITHUB_RUN_NUMBER}").'
+    required: false
+  target-url:
+    description: 'Full URL to hit. Must be on a verified domain of the project.'
+    required: false
+  method:
+    description: 'HTTP method. GET | POST | PUT | PATCH | DELETE.'
+    required: false
+    default: 'GET'
+  headers:
+    description: 'Request headers as JSON object, e.g. {"Authorization":"Bearer xyz"}.'
+    required: false
+  body:
+    description: 'Request body (string). Use for POST/PUT/PATCH.'
+    required: false
+  user-agent:
+    description: 'Custom User-Agent header.'
+    required: false
+  mode:
+    description: 'Load mode. "vus" (virtual users) or "rps" (requests per second).'
+    required: false
+    default: 'vus'
+  vus:
+    description: 'Concurrent virtual users (mode=vus).'
+    required: false
+    default: '10'
+  rps:
+    description: 'Target requests per second (mode=rps).'
+    required: false
+  duration:
+    description: 'Test duration in seconds (max 3600).'
+    required: false
+    default: '30'
+  ramp-up:
+    description: 'Ramp-up time in seconds (0-300).'
+    required: false
+    default: '0'
+  failure-threshold:
+    description: 'Abort test if error rate (%) exceeds this value during the run.'
+    required: false
+  p95-threshold:
+    description: 'Abort test if p95 latency (ms) exceeds this value during the run.'
+    required: false
+  steps:
+    description: 'Multi-step scenario as JSON array (see README).'
+    required: false
+  assertions:
+    description: 'Assertions as JSON array (see README).'
+    required: false
+  parent-test-id:
+    description: 'Set to attach this test as a parallel scenario under an existing running test.'
+    required: false
+
+  # ---- Gating / result assertions (action: run) ----
+  fail-on-p95-ms:
+    description: 'Fail the job if final p95 latency (ms) exceeds this value.'
+    required: false
+  fail-on-error-rate:
+    description: 'Fail the job if final error rate (%) exceeds this value.'
+    required: false
+  fail-on-min-rps:
+    description: 'Fail the job if sustained RPS falls below this value.'
+    required: false
+  fail-on-status:
+    description: 'Fail the job if the test finishes with one of these statuses (comma-separated). Default: failed,aborted.'
+    required: false
+    default: 'failed,aborted'
+
+  # ---- Polling ----
+  poll-interval:
+    description: 'Seconds between status polls while waiting.'
+    required: false
+    default: '5'
+  timeout:
+    description: 'Maximum seconds to wait for a test to finish (0 = use duration + ramp-up + 120).'
+    required: false
+    default: '0'
+
+  # ---- Reports & exports ----
+  test-id:
+    description: 'Test UUID (for wait, abort, retry, report, export, regression, annotate).'
+    required: false
+  export-format:
+    description: 'csv | json. Used by action: export.'
+    required: false
+    default: 'csv'
+  export-path:
+    description: 'Where to write the exported metrics file.'
+    required: false
+    default: 'loadtest-metrics.csv'
+  report-path:
+    description: 'Where to write the JSON report. Empty = do not write a file.'
+    required: false
+    default: ''
+  summary:
+    description: 'If "true", write a GitHub step summary with the results table.'
+    required: false
+    default: 'true'
+  annotate-on-failure:
+    description: 'If "true", emit ::error annotations when thresholds are breached.'
+    required: false
+    default: 'true'
+
+  # ---- Project management ----
+  domain:
+    description: 'Domain for create-project (e.g. example.com). Must be verified before tests run against it.'
+    required: false
+  verify-method:
+    description: 'dns | http. Used by create-project and verify-domain.'
+    required: false
+    default: 'dns'
+
+  # ---- Schedules ----
+  schedule-id:
+    description: 'Schedule UUID (for schedule-run, schedule-delete).'
+    required: false
+  cron:
+    description: 'Cron expression (for schedule-create), e.g. "0 9 * * *".'
+    required: false
+  timezone:
+    description: 'Timezone for schedule-create.'
+    required: false
+    default: 'UTC'
+  schedule-config:
+    description: 'JSON object with test configuration for schedule-create. See README.'
+    required: false
+
+  # ---- Annotations ----
+  annotation-text:
+    description: 'Annotation text body.'
+    required: false
+  annotation-type:
+    description: 'Annotation type (info | deploy | incident | note).'
+    required: false
+    default: 'deploy'
+
+outputs:
+  test-id:
+    description: 'UUID of the test that was created or acted upon.'
+  status:
+    description: 'Final test status: completed | failed | aborted | running | pending.'
+  p95:
+    description: 'Final p95 latency in ms.'
+  latency:
+    description: 'Final average latency in ms.'
+  error-rate:
+    description: 'Final error rate (percent).'
+  total-reqs:
+    description: 'Total requests sent during the test.'
+  rps:
+    description: 'Achieved average RPS.'
+  data-sent:
+    description: 'Bytes sent.'
+  data-received:
+    description: 'Bytes received.'
+  report-url:
+    description: 'Public share URL (when action: share-create).'
+  report-json:
+    description: 'Full canonical report payload as a single-line JSON string.'
+  schedule-id:
+    description: 'UUID of the schedule created.'
+  project-id:
+    description: 'UUID of the project created.'
+
+runs:
+  using: 'node20'
+  main: 'src/index.js'

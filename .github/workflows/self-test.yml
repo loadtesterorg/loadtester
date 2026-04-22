@@ -1,0 +1,44 @@
+name: Self test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Syntax check sources
+        run: |
+          node --check src/index.js
+          node --check src/core.js
+          node --check src/client.js
+          node --check src/report.js
+      - name: Validate action.yml
+        run: |
+          python3 -c "import yaml, sys; yaml.safe_load(open('action.yml'))"
+
+  whoami-smoke-test:
+    runs-on: ubuntu-latest
+    needs: lint
+    steps:
+      - uses: actions/checkout@v4
+      - name: Skip if no token configured
+        id: gate
+        run: |
+          if [ -z "${{ secrets.LOADTESTER_TOKEN }}" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=true"  >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.gate.outputs.run == 'true'
+        uses: ./
+        with:
+          action:    whoami
+          api-token: ${{ secrets.LOADTESTER_TOKEN }}
+          api-url:   ${{ vars.LOADTESTER_URL }}

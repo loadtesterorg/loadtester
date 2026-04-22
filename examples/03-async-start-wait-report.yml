@@ -1,0 +1,53 @@
+name: Async load test with artifact
+
+on:
+  workflow_dispatch:
+
+jobs:
+  kickoff:
+    runs-on: ubuntu-latest
+    outputs:
+      test-id: ${{ steps.start.outputs.test-id }}
+    steps:
+      - id: start
+        uses: your-org/loadtester@v1
+        with:
+          action:     start
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ vars.LOADTESTER_PROJECT }}
+          target-url: https://staging.example.com/
+          vus:        200
+          duration:   600
+
+  wait-and-report:
+    needs: kickoff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: your-org/loadtester@v1
+        with:
+          action:    wait
+          api-token: ${{ secrets.LOADTESTER_TOKEN }}
+          test-id:   ${{ needs.kickoff.outputs.test-id }}
+          timeout:   900
+
+      - uses: your-org/loadtester@v1
+        with:
+          action:      report
+          api-token:   ${{ secrets.LOADTESTER_TOKEN }}
+          test-id:     ${{ needs.kickoff.outputs.test-id }}
+          report-path: loadtest-report.json
+
+      - uses: your-org/loadtester@v1
+        with:
+          action:        export
+          api-token:     ${{ secrets.LOADTESTER_TOKEN }}
+          test-id:       ${{ needs.kickoff.outputs.test-id }}
+          export-format: csv
+          export-path:   loadtest-metrics.csv
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: loadtest-results
+          path: |
+            loadtest-report.json
+            loadtest-metrics.csv

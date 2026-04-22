@@ -1,0 +1,39 @@
+name: Deploy with live load-test annotation
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - id: loadtest
+        uses: your-org/loadtester@v1
+        with:
+          action:     start
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ vars.LOADTESTER_PROJECT }}
+          target-url: https://prod.example.com/
+          vus:        100
+          duration:   900
+
+      - name: Deploy
+        run: ./deploy.sh
+
+      - name: Annotate deploy on the chart
+        uses: your-org/loadtester@v1
+        with:
+          action:          annotate
+          api-token:       ${{ secrets.LOADTESTER_TOKEN }}
+          test-id:         ${{ steps.loadtest.outputs.test-id }}
+          annotation-type: deploy
+          annotation-text: "Deployed ${{ github.sha }} (${{ github.ref_name }}) by ${{ github.actor }}"
+
+      - name: Wait for the test to finish
+        uses: your-org/loadtester@v1
+        with:
+          action:             wait
+          api-token:          ${{ secrets.LOADTESTER_TOKEN }}
+          test-id:            ${{ steps.loadtest.outputs.test-id }}
+          timeout:            1200

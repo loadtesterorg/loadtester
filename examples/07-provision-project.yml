@@ -1,0 +1,36 @@
+name: Provision loadtester project
+
+on:
+  workflow_dispatch:
+    inputs:
+      domain:
+        description: Domain to register (e.g. staging.example.com)
+        required: true
+
+jobs:
+  provision:
+    runs-on: ubuntu-latest
+    steps:
+      - id: project
+        uses: your-org/loadtester@v1
+        with:
+          action:        create-project
+          api-token:     ${{ secrets.LOADTESTER_TOKEN }}
+          name:          ${{ inputs.domain }}
+          domain:        ${{ inputs.domain }}
+          verify-method: http
+
+      - name: Show how to verify
+        run: |
+          echo "Project ID: ${{ steps.project.outputs.project-id }}"
+          echo "Place this file on the target server:"
+          echo "  /.well-known/loadtester-verify.txt"
+          echo "with content:"
+          echo "  $(echo '${{ steps.project.outputs.report-json }}' | jq -r .verification_token)"
+
+      - name: Check verification
+        uses: your-org/loadtester@v1
+        with:
+          action:     verify-domain
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ steps.project.outputs.project-id }}

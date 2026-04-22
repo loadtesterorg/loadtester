@@ -1,0 +1,26 @@
+name: Register nightly soak
+
+on:
+  workflow_dispatch:
+
+jobs:
+  create-schedule:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: your-org/loadtester@v1
+        with:
+          action:     schedule-create
+          api-token:  ${{ secrets.LOADTESTER_TOKEN }}
+          project-id: ${{ vars.LOADTESTER_PROJECT }}
+          name:       "Nightly soak"
+          cron:       "0 2 * * *"
+          timezone:   "UTC"
+          schedule-config: |
+            {
+              "target_url": "https://staging.example.com/",
+              "method":     "GET",
+              "mode":       "vus",
+              "vus":        50,
+              "duration":   1800,
+              "ramp_up":    60
+            }
