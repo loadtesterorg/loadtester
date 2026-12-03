@@ -7,7 +7,7 @@ jobs:
   create-schedule:
     runs-on: ubuntu-latest
     steps:
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:     schedule-create
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}

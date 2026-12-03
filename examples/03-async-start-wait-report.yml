@@ -10,7 +10,7 @@ jobs:
       test-id: ${{ steps.start.outputs.test-id }}
     steps:
       - id: start
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           action:     start
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}
@@ -23,21 +23,21 @@ jobs:
     needs: kickoff
     runs-on: ubuntu-latest
     steps:
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:    wait
           api-token: ${{ secrets.LOADTESTER_TOKEN }}
           test-id:   ${{ needs.kickoff.outputs.test-id }}
           timeout:   900
 
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:      report
           api-token:   ${{ secrets.LOADTESTER_TOKEN }}
           test-id:     ${{ needs.kickoff.outputs.test-id }}
           report-path: loadtest-report.json
 
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:        export
           api-token:     ${{ secrets.LOADTESTER_TOKEN }}

@@ -1,13 +1,16 @@
 # LoadTester GitHub Action
 
-Run load tests against your apps from GitHub Actions using your self-hosted
-**LoadTester** instance. One Action, every API feature — kick off
-a test, poll it to completion, pull the report, fail the build on threshold
-breach, and publish results to the run summary. No more hand-rolled curl in
-bash scripts.
+Run load tests against your apps from GitHub Actions with
+[**LoadTester**](https://loadtester.org), the hosted HTTP and API load testing
+service. One Action, every API feature: kick off a test, poll it to
+completion, pull the report, fail the build on threshold breach, and publish
+results to the run summary. Nothing to deploy: tests run on LoadTester's
+cloud against domains you have verified.
+
+[![Load tested with LoadTester](https://img.shields.io/badge/load%20tested%20with-LoadTester-238636)](https://loadtester.org)
 
 ```yaml
-- uses: your-org/loadtester@v1
+- uses: loadtesterorg/loadtester@v1
   with:
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
     project-id: ${{ vars.LOADTESTER_PROJECT }}
@@ -20,9 +23,9 @@ bash scripts.
 
 ---
 
-## Why not just curl?
+## What you get
 
-Compared to a hand-written curl script, this Action gives you:
+This Action gives you:
 
 - A single `api-token` input (automatically masked in logs)
 - **Automatic polling** until the test completes — no sleep loops
@@ -98,7 +101,7 @@ All features are exposed through a single `action` input.
 |--------------|----------|------------------------------------|------------------------------------------------------------------|
 | `action`     | ✅       | `run`                              | Which operation to perform (see the table above).                |
 | `api-token`  | ✅       | —                                  | LoadTester API token (`wst_...`). Automatically masked in logs.  |
-| `api-url`    |          | `https://api.loadtester.io`        | Base URL of your instance (omit trailing `/api`).                |
+| `api-url`    |          | `https://app.loadtester.org`       | LoadTester base URL (omit trailing `/api`). Leave unset.         |
 
 ### Test configuration (`run`, `start`)
 
@@ -208,7 +211,7 @@ jobs:
   loadtest:
     runs-on: ubuntu-latest
     steps:
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}
           project-id: ${{ vars.LOADTESTER_PROJECT }}
@@ -223,7 +226,7 @@ jobs:
 ### Multi-step scenario
 
 ```yaml
-- uses: your-org/loadtester@v1
+- uses: loadtesterorg/loadtester@v1
   with:
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
     project-id: ${{ vars.LOADTESTER_PROJECT }}
@@ -259,7 +262,7 @@ jobs:
       test-id: ${{ steps.start.outputs.test-id }}
     steps:
       - id: start
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           action:     start
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}
@@ -271,12 +274,12 @@ jobs:
     needs: kickoff
     runs-on: ubuntu-latest
     steps:
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:    wait
           api-token: ${{ secrets.LOADTESTER_TOKEN }}
           test-id:   ${{ needs.kickoff.outputs.test-id }}
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           action:      report
           api-token:   ${{ secrets.LOADTESTER_TOKEN }}
@@ -292,12 +295,12 @@ jobs:
 
 ```yaml
 - id: loadtest
-  uses: your-org/loadtester@v1
+  uses: loadtesterorg/loadtester@v1
   with:
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
     project-id: ${{ vars.LOADTESTER_PROJECT }}
     target-url: https://staging.example.com/
-- uses: your-org/loadtester@v1
+- uses: loadtesterorg/loadtester@v1
   with:
     action:        export
     api-token:     ${{ secrets.LOADTESTER_TOKEN }}
@@ -314,7 +317,7 @@ jobs:
 
 ```yaml
 - id: loadtest
-  uses: your-org/loadtester@v1
+  uses: loadtesterorg/loadtester@v1
   with:
     action:     start
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
@@ -325,7 +328,7 @@ jobs:
 - name: Deploy
   run: ./deploy.sh
 
-- uses: your-org/loadtester@v1
+- uses: loadtesterorg/loadtester@v1
   with:
     action:          annotate
     api-token:       ${{ secrets.LOADTESTER_TOKEN }}
@@ -338,7 +341,7 @@ jobs:
 
 ```yaml
 - id: project
-  uses: your-org/loadtester@v1
+  uses: loadtesterorg/loadtester@v1
   with:
     action:        create-project
     api-token:     ${{ secrets.LOADTESTER_TOKEN }}
@@ -354,7 +357,7 @@ jobs:
 - name: Deploy
   run: ./deploy.sh
 
-- uses: your-org/loadtester@v1
+- uses: loadtesterorg/loadtester@v1
   with:
     action:     verify-domain
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
@@ -365,14 +368,14 @@ jobs:
 
 ```yaml
 - id: loadtest
-  uses: your-org/loadtester@v1
+  uses: loadtesterorg/loadtester@v1
   with:
     api-token:  ${{ secrets.LOADTESTER_TOKEN }}
     project-id: ${{ vars.LOADTESTER_PROJECT }}
     target-url: https://staging.example.com/
 
 - id: share
-  uses: your-org/loadtester@v1
+  uses: loadtesterorg/loadtester@v1
   with:
     action:    share-create
     api-token: ${{ secrets.LOADTESTER_TOKEN }}
@@ -406,21 +409,6 @@ breaches**.
 
 ---
 
-## Self-hosted instance
-
-Point `api-url` at your instance:
-
-```yaml
-- uses: your-org/loadtester@v1
-  with:
-    api-url:    https://loadtest.internal.example.com
-    api-token:  ${{ secrets.LOADTESTER_TOKEN }}
-    project-id: ${{ vars.LOADTESTER_PROJECT }}
-    target-url: https://staging.example.com/
-```
-
-Do **not** include `/api` in `api-url` — the Action appends it.
-
 ---
 
 ## Development & releasing
@@ -435,12 +423,12 @@ The Action is pure JavaScript with zero runtime deps, so there is nothing to
 bundle. To publish:
 
 ```bash
-# From a fresh public GitHub repo called "loadtester" (your org):
+# From a fresh public GitHub repo called "loadtester" (loadtesterorg):
 git init
 git add action.yml src/ README.md examples/ .gitignore package.json
 git commit -m "Initial release"
 git branch -M main
-git remote add origin git@github.com:your-org/loadtester.git
+git remote add origin git@github.com:loadtesterorg/loadtester.git
 git push -u origin main
 
 git tag -a v1.0.0 -m "v1.0.0"
@@ -458,6 +446,13 @@ git push -f origin v1
 On the GitHub release page, tick **Publish this Action to the GitHub
 Marketplace** — `action.yml` already has the required `name`, `description`,
 and `branding` fields.
+
+---
+
+## Plans
+
+The API and this Action need an API token, available on the Starter ($19/month)
+and Pro ($49/month, 7-day free trial) plans. See [pricing](https://loadtester.org/#pricing).
 
 ---
 

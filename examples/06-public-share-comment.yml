@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: loadtest
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}
           project-id: ${{ vars.LOADTESTER_PROJECT }}
@@ -24,7 +24,7 @@ jobs:
 
       - id: share
         if: always()
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           action:    share-create
           api-token: ${{ secrets.LOADTESTER_TOKEN }}

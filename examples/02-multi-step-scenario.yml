@@ -7,7 +7,7 @@ jobs:
   loadtest:
     runs-on: ubuntu-latest
     steps:
-      - uses: your-org/loadtester@v1
+      - uses: loadtesterorg/loadtester@v1
         with:
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}
           project-id: ${{ vars.LOADTESTER_PROJECT }}

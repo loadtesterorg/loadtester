@@ -1,5 +1,5 @@
 name: 'LoadTester'
-description: 'Run load tests, manage projects, schedule jobs and pull reports from your self-hosted LoadTester instance directly from GitHub Actions.'
+description: 'Run load tests, manage projects, schedule jobs and pull reports with LoadTester, the hosted HTTP and API load testing service.'
 author: 'loadtester'
 branding:
   icon: 'activity'
@@ -23,9 +23,9 @@ inputs:
     description: 'LoadTester API token (format: wst_...). Create one under Settings → API Tokens.'
     required: true
   api-url:
-    description: 'Base URL of your LoadTester instance, without /api suffix.'
+    description: 'LoadTester base URL, without /api suffix. Leave unset to use https://app.loadtester.org.'
     required: false
-    default: 'https://api.loadtester.io'
+    default: 'https://app.loadtester.org'
 
   # ---- Test configuration (action: run / start) ----
   project-id:
@@ -197,5 +197,5 @@ outputs:
     description: 'UUID of the project created.'
 
 runs:
-  using: 'node20'
+  using: 'node24'
   main: 'src/index.js'

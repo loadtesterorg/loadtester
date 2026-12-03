@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - id: project
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           action:        create-project
           api-token:     ${{ secrets.LOADTESTER_TOKEN }}
@@ -29,7 +29,7 @@ jobs:
           echo "  $(echo '${{ steps.project.outputs.report-json }}' | jq -r .verification_token)"
 
       - name: Check verification
-        uses: your-org/loadtester@v1
+        uses: loadtesterorg/loadtester@v1
         with:
           action:     verify-domain
           api-token:  ${{ secrets.LOADTESTER_TOKEN }}

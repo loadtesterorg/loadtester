@@ -370,7 +370,7 @@ async function main() {
   }
 
   const client = new Client({
-    baseUrl: core.getInput('api-url') || 'https://api.loadtester.io',
+    baseUrl: core.getInput('api-url') || 'https://app.loadtester.org',
     token:   core.getInput('api-token', { required: true }),
   })
 
