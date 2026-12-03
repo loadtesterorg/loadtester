@@ -1,4 +1,4 @@
-name: 'LoadTester'
+name: 'LoadTester Load Testing'
 description: 'Run load tests, manage projects, schedule jobs and pull reports with LoadTester, the hosted HTTP and API load testing service.'
 author: 'loadtester'
 branding:
